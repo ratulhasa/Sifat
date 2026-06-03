@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIFAT'S CONTROL PANEL</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background-color: #1e1e1e;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            width: 340px;
+        }
+        .developer-name {
+            font-size: 12px;
+            color: #3498db;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        h2 {
+            margin-top: 5px;
+            margin-bottom: 25px;
+            font-weight: 500;
+            font-size: 22px;
+            letter-spacing: 0.5px;
+        }
+        .input-field {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .input-field label {
+            display: block;
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 5px;
+            padding-left: 2px;
+        }
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+        input[type="text"], input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background-color: #252525;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: #3498db;
+        }
+        .btn-paste {
+            padding: 0 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-paste:hover {
+            background-color: #2980b9;
+        }
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px 0;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        .btn-on {
+            background-color: #2ecc71;
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+        .btn-on:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        .btn-off {
+            background-color: #e74c3c;
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        .btn-off:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #aaa;
+            min-height: 20px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="developer-name">SIFAT'S</div>
+        <h2>ডিভাইস কন্ট্রোল প্যানেল</h2>
+        
+        <div class="input-field">
+            <label for="uidInput">ইউজার আইডি (UID)</label>
+            <div class="input-group">
+                <input type="text" id="uidInput" placeholder="এখানে UID দিন...">
+                <button class="btn-paste" onclick="pasteUID()">Paste</button>
+            </div>
+        </div>
+
+        <div class="input-field">
+            <label for="timeInput">সময় (সেকেন্ড)</label>
+            <input type="number" id="timeInput" placeholder="যেমন: 30" value="30">
+        </div>
+        
+        <div class="btn-container">
+            <button class="btn btn-on" onclick="triggerAction('on')">On</button>
+            <button class="btn btn-off" onclick="triggerAction('off')">Off</button>
+        </div>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // ক্লিপবোর্ড থেকে UID পেস্ট করার ফাংশন
+        async function pasteUID() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('uidInput').value = text.trim();
+            } catch (err) {
+                alert('ক্লিপবোর্ড রিড করার পারমিশন দিন বা ম্যানুয়ালি লিখুন।');
+            }
+        }
+
+        // মূল অ্যাকশন ফাংশন
+        function triggerAction(type) {
+            const uid = document.getElementById('uidInput').value.trim();
+            const time = document.getElementById('timeInput').value.trim();
+            const statusDiv = document.getElementById('status');
+
+            // UID চেক
+            if (!uid) {
+                statusDiv.innerText = "দয়া করে আগে একটি UID লিখুন বা পেস্ট করুন!";
+                statusDiv.style.color = '#f1c40f';
+                return;
+            }
+
+            let url = '';
+            let message = '';
+
+            if (type === 'on') {
+                const finalTime = (time && time > 0) ? time : 30;
+                url = `http://194.233.70.231:6019/bd/max?uid=${uid}&time=${finalTime}`;
+                message = `${uid}-কে ${finalTime} সেকেন্ডের জন্য অন করা হচ্ছে...`;
+            } else if (type === 'off') {
+                url = `http://194.233.70.231:6019/bd/max?uid=${uid}&action=stop`;
+                message = `${uid}-কে অফ করা হচ্ছে...`;
+            }
+
+            statusDiv.innerText = message;
+            statusDiv.style.color = '#aaa';
+
+            // Mixed Content Error এড়ানোর জন্য সরাসরি ইমেজ অবজেক্ট বা উইন্ডো ট্রিক ব্যবহার করা
+            // এটি ব্যাকগ্রাউন্ডে নীরবে HTTP সার্ভারে হিট পাঠাতে সাহায্য করবে
+            try {
+                const img = new Image();
+                img.src = url; 
+                
+                statusDiv.innerText = `কমান্ড সফলভাবে পাঠানো হয়েছে!`;
+                statusDiv.style.color = '#2ecc71';
+            } catch (e) {
+                // কোনো কারণে আটকে গেলে বিকল্প হিসেবে নতুন ট্যাবে রিকোয়েস্ট ফায়ার করবে
+                window.open(url, '_blank');
+                statusDiv.innerText = `বিকল্প উপায়ে কমান্ড পাঠানো হয়েছে!`;
+                statusDiv.style.color = '#3498db';
+            }
+        }
+    </script>
+
+</body>
+</html>
